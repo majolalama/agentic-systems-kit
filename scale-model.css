@@ -1,0 +1,101 @@
+/* SCALE MODEL brand system v1.0
+   Big systems, built small. A miniature city on a circuit board, taught like a model-kit manual.
+   Reuse: link this file, then use the sm-* components. */
+:root {
+  /* Core palette */
+  --board: #123D35;
+  --board-deep: #0B2A25;
+  --board-lift: #1A5146;
+  --paper: #F4EEE1;
+  --paper-deep: #E7DDC9;
+  --copper: #C8743C;
+  --copper-ink: #8A4A1F;
+  --gold: #E8B94A;
+  --coral: #F05D4A;
+  --coral-ink: #B23A2A;
+  --mint: #72E4C5;
+  --mint-ink: #17705B;
+  --graphite: #191C1D;
+  --graphite-soft: #4B5150;
+  /* Type */
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* Scale: every size is a multiple of one presentation unit */
+  --u: clamp(14px, min(1.18vw, 2.05vh), 25px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--board-deep); color: var(--graphite); font-family: var(--body); line-height: 1.45; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Part tag: the label printed beside every part in a kit manual */
+.sm-tag { display: inline-flex; align-items: center; gap: .55em; width: fit-content; font-family: var(--mono); font-size: .78em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--copper-ink); }
+.sm-tag b { display: inline-grid; place-items: center; min-width: 2.5em; height: 1.9em; padding: 0 .45em; background: var(--board); color: var(--mint); font-weight: 600; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.on-board .sm-tag { color: var(--gold); }
+.on-board .sm-tag b { background: var(--paper); color: var(--board); }
+
+/* Type */
+.sm-title { margin: 0; font-family: var(--display); font-size: 3em; font-weight: 700; line-height: 1.02; letter-spacing: -.025em; text-wrap: balance; }
+.sm-lead { margin: 0; max-width: 34em; font-size: 1.22em; line-height: 1.38; color: var(--graphite-soft); text-wrap: pretty; }
+.on-board .sm-title { color: var(--paper); }
+.on-board .sm-lead { color: #C9D8CF; }
+
+/* Kit card: chamfered corner like a cut component */
+.sm-card { min-width: 0; padding: .8em .95em; background: var(--paper-deep); clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+.sm-card h3 { margin: 0 0 .15em; font-family: var(--display); font-size: 1.08em; line-height: 1.15; }
+.sm-card p { margin: 0; font-size: .9em; line-height: 1.32; color: var(--graphite-soft); }
+.sm-card.is-dark { background: var(--board); color: var(--paper); }
+.sm-card.is-dark p { color: #C9D8CF; }
+.sm-card.is-stop { background: var(--coral); color: var(--graphite); }
+.sm-card.is-stop p { color: var(--graphite); }
+.sm-grid { display: grid; gap: .55em; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sm-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Assembly steps */
+.sm-steps { display: grid; gap: .45em; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.sm-steps li { counter-increment: step; position: relative; min-height: 1.85em; padding: .25em 0 0 2.5em; line-height: 1.25; }
+.sm-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; border: 2px solid var(--copper); color: var(--copper-ink); background: var(--paper); font-family: var(--mono); font-size: .86em; font-weight: 600; }
+.sm-steps b { font-family: var(--display); }
+
+/* Assembly flow: components joined by a copper trace */
+.sm-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; row-gap: .5em; }
+.sm-flow > span { position: relative; flex: 1 1 5em; min-width: 0; padding: .6em .6em; background: var(--board); color: var(--paper); text-align: center; font-family: var(--display); font-weight: 600; line-height: 1.12; }
+.sm-flow > span small { display: block; margin-top: .2em; font-family: var(--mono); font-size: .68em; font-weight: 400; color: var(--mint); }
+.sm-flow > i { flex: 0 0 1.2em; align-self: center; height: 3px; background: var(--copper); }
+
+/* Note: the small instruction beside a manual drawing */
+.sm-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .7em; align-items: start; padding-top: .6em; border-top: 2px dashed var(--copper); font-size: .98em; line-height: 1.3; }
+.sm-note::before { content: "NOTE"; padding: .12em .42em; background: var(--gold); color: var(--graphite); font-family: var(--mono); font-size: .72em; font-weight: 600; letter-spacing: .08em; }
+.on-board .sm-note { color: var(--paper); }
+
+/* Parts tree: the plastic kit frame, used as progress navigation */
+.sm-sprue { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .2em; min-width: 0; flex: 1; }
+.sm-sprue::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--board-lift); }
+.sm-sprue button { position: relative; flex: 0 1 2.75em; min-width: 0; display: grid; place-items: center; height: 1.85em; padding: 0; border: 2px solid #4D7C70; background: var(--board-deep); color: #B7CBC2; font: 600 .68em var(--mono); cursor: pointer; clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px); transition: background .25s, color .25s, transform .25s; }
+.sm-sprue button:hover { color: var(--paper); transform: translateY(-2px); }
+.sm-sprue button.done { background: var(--copper); border-color: var(--copper); color: var(--graphite); }
+.sm-sprue button.now { background: var(--mint); border-color: var(--mint); color: var(--graphite); transform: translateY(-3px); }
+
+/* Miniature board and tilt-shift lens */
+.sm-lens { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #1C5549 0%, var(--board) 48%, var(--board-deep) 100%); }
+.sm-lens::before, .sm-lens::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; height: 21%; pointer-events: none; -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
+.sm-lens::before { top: 0; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+.sm-lens::after { bottom: 0; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+.sm-board { display: block; width: 100%; height: 100%; }
+.sm-board .cam { transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+.sm-board .part { opacity: 0; transform: translateY(-28px); transition: opacity .45s, transform .6s cubic-bezier(.2, 1.3, .4, 1); }
+.sm-board .part.on { opacity: 1; transform: none; }
+.sm-board .part.on.dim { opacity: .34; }
+.sm-board .part.focus { filter: drop-shadow(0 0 7px rgba(114, 228, 197, .8)); }
+.sm-board .win { transition: fill .6s; }
+.sm-board.lit .win { fill: var(--gold); }
+.sm-board .led { opacity: .55; }
+.sm-board.lit .led { opacity: 1; filter: drop-shadow(0 0 5px currentColor); animation: sm-blink 2.2s ease-in-out infinite; }
+.sm-board .pulse { opacity: 0; stroke-dasharray: 12 26; }
+.sm-board.lit .pulse { opacity: 1; animation: sm-flow 1.5s linear infinite; }
+@keyframes sm-flow { to { stroke-dashoffset: -38; } }
+@keyframes sm-blink { 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

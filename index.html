@@ -1,0 +1,321 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agentic Systems Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="scale-model.css">
+<style>
+  /* Layout: a manual page on the left, one persistent miniature board on the right */
+  html, body { height: 100%; overflow: hidden; }
+  body { font-size: var(--u); }
+  .deck { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: var(--board-deep); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding-block: .5em; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); color: #B7CBC2; font: 500 .72em var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .bar strong { color: var(--paper); font-family: var(--display); font-size: 1.25em; letter-spacing: 0; text-transform: none; }
+  .main { min-height: 0; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); }
+  .sheet { min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 1em; padding-block: 1.4em; padding-left: max(16px, env(safe-area-inset-left, 0px), 3.2vw); padding-right: max(16px, 2.6vw); background: var(--paper); transition: background .5s; }
+  .hero .sheet { background: var(--board); }
+  .slide { display: grid; gap: .85em; min-width: 0; animation: rise .4s ease both; }
+  @keyframes rise { from { transform: translateY(8px); } to { transform: none; } }
+  .src { margin-top: .1em; font: .62em/1.35 var(--mono); color: var(--graphite-soft); overflow-wrap: anywhere; }
+  .hero .src { color: #B7CBC2; }
+  .src a { text-underline-offset: 2px; }
+  .hero .sm-title.big { font-size: 4.5em; font-weight: 800; }
+  .row { display: grid; grid-template-columns: 6.6em minmax(0, 1fr); gap: .7em; align-items: center; padding-block: .34em; border-bottom: 1px solid var(--paper-deep); line-height: 1.22; }
+  .row b { font-family: var(--display); }
+  .row span { color: var(--graphite-soft); font-size: .94em; }
+  .row.hot b { color: var(--copper-ink); }
+  .row.code { grid-template-columns: 9.2em minmax(0, 1fr); }
+  .row.code b { font: 600 .84em var(--mono); color: var(--copper-ink); }
+  .box { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35em .9em; }
+  .box div { display: grid; grid-template-columns: 2.7em minmax(0, 1fr); gap: .45em; align-items: center; font-size: .92em; line-height: 1.12; }
+  .box b { display: grid; place-items: center; height: 1.9em; background: var(--board); color: var(--mint); font: 600 .78em var(--mono); }
+  .box span { font-family: var(--display); font-weight: 600; }
+  .big-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55em; }
+  .big-stat div { padding: .6em .7em; background: var(--board); color: var(--paper); font-size: .86em; line-height: 1.15; }
+  .big-stat b { display: block; color: var(--mint); font: 800 2.4em/1 var(--display); }
+  .odds { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: .7em; padding: .6em .9em; background: var(--board); color: var(--paper); line-height: 1.2; }
+  .odds b { color: var(--mint); font: 800 2.3em/1 var(--display); }
+  .odds b + b { color: var(--coral); }
+  .stairs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: .3em; }
+  .stairs div { display: flex; flex-direction: column; justify-content: flex-start; gap: .25em; padding: .5em .45em; background: var(--board); color: var(--paper); font-size: .8em; line-height: 1.15; }
+  .stairs div:nth-child(1) { min-height: 6.5em; } .stairs div:nth-child(2) { min-height: 8em; } .stairs div:nth-child(3) { min-height: 9.5em; } .stairs div:nth-child(4) { min-height: 11em; } .stairs div:nth-child(5) { min-height: 12.5em; background: var(--mint); color: var(--graphite); }
+  .stairs b { font-family: var(--display); font-size: 1.12em; }
+  .gates { display: grid; gap: .32em; }
+  .gates div { display: grid; grid-template-columns: 1.8em minmax(0, 1fr) minmax(0, 1fr) 5.8em; gap: .55em; align-items: center; padding: .38em .6em; background: var(--paper-deep); font-size: .9em; line-height: 1.15; }
+  .gates b { color: var(--coral-ink); font: 600 1em var(--mono); }
+  .gates em { font-style: normal; font-weight: 600; }
+  .gates small { font: .78em var(--mono); color: var(--graphite-soft); }
+  .gates .self { background: var(--board); color: var(--paper); } .gates .self b { color: var(--mint); } .gates .self small { color: #C9D8CF; }
+  .fourstep { columns: 2; column-gap: 1.2em; } .fourstep li { break-inside: avoid; margin-bottom: .45em; }
+  .fourstep.sm-steps { display: block; }
+  .list { display: grid; gap: .1em; margin: 0; padding: 0; list-style: none; font-size: .76em; }
+  .list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8em; padding-block: .18em; border-bottom: 1px solid var(--paper-deep); text-decoration: none; }
+  .list a span { font-family: var(--mono); font-size: .82em; color: var(--copper-ink); }
+  .is-step .slide { gap: .58em; }
+  .is-step .sm-title { font-size: 2.3em; }
+  .is-step .sm-lead { font-size: 1.04em; }
+  .how { display: grid; gap: .22em; margin: 0; padding: 0; list-style: none; counter-reset: how; font-size: .92em; line-height: 1.22; }
+  .how li { counter-increment: how; position: relative; padding-left: 1.7em; }
+  .how li::before { content: counter(how); position: absolute; left: 0; top: 0; width: 1.25em; color: var(--copper-ink); font: 600 .95em var(--mono); }
+  .tpl { position: relative; min-width: 0; background: var(--graphite); color: var(--paper); }
+  .tpl header { display: flex; align-items: center; justify-content: space-between; gap: .6em; padding: .3em .35em .3em .7em; background: var(--board); color: var(--mint); font: 600 .66em var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+  .tpl button { padding: .28em .65em; border: 1px solid var(--mint); background: transparent; color: var(--mint); font: 600 1em var(--mono); cursor: pointer; }
+  .tpl button:hover { background: var(--mint); color: var(--graphite); }
+  .tpl pre { margin: 0; padding: .55em .7em; overflow-x: auto; white-space: pre-wrap; font: .72em/1.36 var(--mono); }
+  .tip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; font-size: .86em; line-height: 1.22; }
+  .tip div { padding-top: .35em; border-top: 2px dashed var(--copper); }
+  .tip b { display: block; font: 600 .78em var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--copper-ink); }
+  .tip div + div { border-top-color: var(--mint-ink); } .tip div + div b { color: var(--mint-ink); }
+  .sm-sprue { gap: .12em; }
+  .sm-sprue .sep { flex: 0 0 .5em; height: 1.4em; border-left: 2px dotted #4D7C70; }
+  .sm-sprue button { flex: 1 1 2.3em; max-width: 2.75em; }
+  .bench { min-width: 0; min-height: 0; }
+  .scale { position: absolute; z-index: 3; left: 1em; bottom: .8em; display: flex; align-items: center; gap: .55em; color: var(--paper); font: 600 .62em var(--mono); letter-spacing: .08em; }
+  .scale i { width: 5em; height: .55em; background: repeating-linear-gradient(90deg, var(--paper) 0 1em, transparent 1em 2em); border: 1px solid var(--paper); }
+  .foot { display: flex; align-items: center; gap: .8em; padding-block: .45em; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .ctl { flex: none; height: 2.05em; min-width: 2.2em; padding: 0 .6em; border: 1px solid #4D7C70; background: transparent; color: var(--paper); font: 600 .72em var(--mono); cursor: pointer; }
+  .ctl:hover { background: var(--board-lift); }
+  .count { flex: none; min-width: 4.2em; text-align: center; color: #B7CBC2; font: .72em var(--mono); font-variant-numeric: tabular-nums; }
+  .notes { position: fixed; z-index: 20; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(3.4em + env(safe-area-inset-bottom, 0px)); max-width: 48em; margin-inline: auto; padding: 1em 1.2em; background: var(--graphite); color: var(--paper); border-top: 4px solid var(--gold); font-size: 1em; line-height: 1.42; box-shadow: 0 12px 34px rgba(0, 0, 0, .45); }
+  .notes b { display: block; margin-bottom: .25em; color: var(--gold); font: 600 .72em var(--mono); letter-spacing: .08em; }
+  @media (max-width: 820px), (orientation: portrait) {
+    :root { --u: 15px; }
+    .main { grid-template-columns: 1fr; grid-template-rows: minmax(150px, 31%) minmax(0, 1fr); }
+    .bench { grid-row: 1; } .sheet { grid-row: 2; justify-content: flex-start; padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); }
+    .sm-title { font-size: 2.15em; } .hero .sm-title.big { font-size: 2.9em; }
+    .box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fourstep { columns: 1; } .tip { grid-template-columns: 1fr; }
+    .gates div { grid-template-columns: 1.6em minmax(0, 1fr) 5em; } .gates div span { grid-column: 2 / 4; grid-row: 2; }
+    .stairs { grid-template-columns: 1fr; } .stairs div, .stairs div:nth-child(n) { min-height: 0; flex-direction: row; gap: .6em; }
+    .sm-sprue { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+    .sm-sprue button { flex: 0 0 2.6em; font-size: .62em; } .bar span:last-child { display: none; }
+    .ctl.opt { display: none; }
+  }
+</style>
+
+<div class="deck" id="deck">
+  <header class="bar"><strong>Scale Model</strong><span id="section">Build manual</span><span>Scale 1:87</span></header>
+  <main class="main">
+    <article class="sheet" id="sheet" aria-live="polite"></article>
+    <div class="bench sm-lens"><svg class="sm-board" id="board" role="img" aria-label="A miniature city on a circuit board that gains one part per slide"></svg><div class="scale"><i></i>Big systems, built small</div></div>
+  </main>
+  <footer class="foot">
+    <button class="ctl" id="prev" type="button" aria-label="Previous slide">&larr;</button>
+    <span class="count" id="count"></span>
+    <button class="ctl" id="next" type="button" aria-label="Next slide">&rarr;</button>
+    <nav class="sm-sprue" id="sprue" aria-label="Kit parts"></nav>
+    <button class="ctl" id="notesBtn" type="button" aria-expanded="false">Notes</button>
+    <button class="ctl opt" id="full" type="button">Full screen</button>
+  </footer>
+  <aside class="notes" id="notes" hidden></aside>
+</div>
+
+<script src="scale-model.js"></script>
+<script>
+const L = {
+  bea: ['Building effective agents', 'https://www.anthropic.com/engineering/building-effective-agents'],
+  ctx: ['Effective context engineering', 'https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents'],
+  har: ['Effective harnesses', 'https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents'],
+  evl: ['Demystifying evals', 'https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents'],
+  skl: ['Agent Skills overview', 'https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview'],
+  skb: ['Skill best practices', 'https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices'],
+  mcp: ['What is MCP', 'https://modelcontextprotocol.io/docs/getting-started/intro'],
+  mcs: ['MCP security', 'https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices.md'],
+  own: ['OWASP Agentic Top 10', 'https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/'],
+  tri: ['The lethal trifecta', 'https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/'],
+  mas: ['Multi-agent research system', 'https://www.anthropic.com/engineering/multi-agent-research-system'],
+  ore: ['Stop overengineering your harness', 'https://www.oreilly.com/radar/stop-overengineering-your-agent-harness/'],
+  med: ['Agentic AI Architecture', 'https://medium.com/agenticai-the-autonomous-intelligence/agentic-ai-architecture-a-practical-production-ready-guide-2b2aa6d16118'],
+  tw: ['Sensible Harness', 'https://www.thoughtworks.com/insights/blog/generative-ai/how-sensible-harness-help-teams-create-ai-first-delivery-environment'],
+  fioh: ['FIOH talk', 'https://majolalama.github.io/fioh-claude-bcn/'],
+  r1: ['r/ClaudeAI thread', 'https://www.reddit.com/r/ClaudeAI/comments/1xmzcut/how_did_you_get_better_at_building_agentic/'],
+  r2: ['r/LocalLLaMA thread', 'https://www.reddit.com/r/LocalLLaMA/comments/1xmze1m/how_did_you_get_better_at_building_agentic/'],
+  r3: ['r/AI_Agents thread', 'https://www.reddit.com/r/AI_Agents/comments/1xypzl4/how_to_tell_if_you_built_a_really_good_ai_agent/'],
+  r4: ['r/ChatGPTCoding thread', 'https://www.reddit.com/r/ChatGPTCoding/comments/1xv585r/skills_code_mode_mcp_how_i_taught_an_ai_agent_to/'],
+  r5: ['r/ClaudeAI workflow thread', 'https://www.reddit.com/r/ClaudeAI/comments/1xsuln3/whats_your_agentic_workflow/'],
+  book: ['The Agentic Systems Playbook', 'https://claude.ai/artifact/HATiNxmEoHCWBHNheEWyPV'],
+  mem: ['Claude Code memory', 'https://code.claude.com/docs/en/memory'],
+  bp: ['Claude Code best practices', 'https://code.claude.com/docs/en/best-practices'],
+  agm: ['AGENTS.md', 'https://agents.md/'],
+  hook: ['Claude Code hooks', 'https://code.claude.com/docs/en/hooks'],
+  pev: ['Plugin evals', 'https://code.claude.com/docs/en/plugin-evals'],
+  set: ['Claude Code settings', 'https://code.claude.com/docs/en/settings']
+};
+const card = (h, p, c = '') => `<div class="sm-card ${c}"><h3>${h}</h3><p>${p}</p></div>`;
+const flow = a => `<div class="sm-flow">${a.map(x => `<span>${x}</span>`).join('<i></i>')}</div>`;
+const note = t => `<p class="sm-note" style="margin:0">${t}</p>`;
+const rows = a => `<div>${a.map(r => `<div class="row ${r[2] || ''}"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>`;
+const stepBody = (how, name, text, best, done) => `<ol class="how">${how.map(h => `<li>${h}</li>`).join('')}</ol><div class="tpl"><header><span>Template: ${name}</span><button type="button" data-copy>Copy</button></header><pre>${text}</pre></div><div class="tip"><div><b>Best practice</b>${best}</div><div><b>Done when</b>${done}</div></div>`;
+const step = (k, n, focus, t, l, how, name, text, best, done, src, notes) => ({ sec: 'Your turn', badge: `S${k}`, tag: `Step ${k} of 8`, step: 1, n, focus, t, l, b: stepBody(how, name, text, best, done), src, notes });
+
+const S = [
+  { sec: 'Open the box', tag: 'Kit 01', hero: 1, n: 'all', lit: 1, focus: 'all', big: 1, t: 'Agentic Systems, built small', l: 'A build manual for creating reliable AI workflows, with no code required.', b: `<p class="sm-tag"><b>By</b> María José Lalama</p>`, src: ['book'],
+    notes: 'Welcome. Today we build an agentic system the way you build a miniature: one small, labeled part at a time. By the end, this whole city will make sense.' },
+  { sec: 'Open the box', tag: 'Start', n: 0, focus: 'all', t: 'A smart model is only one part', l: 'Reliable AI work needs a clear process, written down, with checks the AI cannot skip.', b: note('This empty board is where most teams start: they have access to AI, but no system around it.'), src: ['bea', 'fioh'],
+    notes: 'The model matters, but the system around it decides whether you can trust the result. Ask the room who has had AI give a great answer once and a bad one the next day.' },
+  { sec: 'Open the box', tag: 'Parts list', n: 0, focus: 'all', t: 'What is in the box', l: 'Nine parts make a working system.', b: `<div class="box">${[['A1','Model'],['A2','Agent'],['B1','Skills'],['B2','Context'],['B3','Memory'],['C1','Tools + MCP'],['C2','Harness'],['D1','Evals'],['D2','Safety']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>` + note('A is who thinks and works. B is what it knows. C is how it acts. D is how you trust it.'), src: ['book'],
+    notes: 'Use the letters as the map for the talk. The parts tree at the bottom shows where we are. Each part snaps in as we explain it.' },
+  { sec: 'Open the box', tag: 'Before you build', n: 0, focus: 'all', t: 'Use the smallest build that works', l: 'Agents cost more and take longer, so choose one only when the work needs it.', b: rows([['Prompt', 'One-off thinking or writing'], ['Automation', 'Identical, rule-based work'], ['Workflow', 'Repeatable steps that need judgment'], ['Agent', 'Open-ended work with unknown steps', 'hot']]), src: ['bea'],
+    notes: 'An agent fits when the path varies, judgment is needed, success can be checked, and mistakes are recoverable. If the path never varies, use a normal automation.' },
+  { sec: 'Assemble', part: 'A1', tag: 'Model', n: 1, focus: 'model', t: 'The model is the power station', l: 'It supplies the raw intelligence. Different jobs need different amounts of power.', b: `<div class="sm-grid">${card('Stronger model', 'Reasoning and judgment', 'is-dark')}${card('Lighter model', 'Routine steps like filing and formatting')}</div>` + note('Test on the exact model you plan to use. Behavior differs between models.'), src: ['skb', 'tw'],
+    notes: 'You would not use a power station to charge a phone. FIOH uses this idea: routine skills run on Haiku, and judgment skills run on Sonnet.' },
+  { sec: 'Assemble', part: 'A2', tag: 'Agent', n: 2, focus: 'agent', t: 'The agent is the worker', l: 'It works toward a goal in a loop until the job is done or it needs help.', b: flow(['Goal', 'Decide', 'Act', 'Check']) + `<div class="sm-grid three">${card('Role', 'Who it serves')}${card('Limits', 'What it must never do')}${card('Done', 'How to check it')}</div>`, src: ['bea', 'mas'],
+    notes: 'Write the brief as you would for a capable new hire. Start with one agent. Multi-agent systems can use about 15 times the tokens of a chat, according to Anthropic.' },
+  { sec: 'Assemble', tag: 'Assembly note', n: 2, focus: 'all', t: 'Draw the route before you build', l: 'If you can sketch the work as a few boxes, you can turn it into a workflow.', b: flow(['Read message<small>AI</small>', 'Find order<small>RULE</small>', 'Draft reply<small>AI</small>']) + note('Use AI for the fuzzy part and clear rules for the rest. The draft can mention an order only after one exact match.'), src: ['r1'],
+    notes: 'This example comes from a practitioner on Reddit. The lookup has three outcomes: one match, no match, or several matches. That keeps the AI from guessing.' },
+  { sec: 'Assemble', part: 'B1', tag: 'Skills', n: 3, focus: 'skills', t: 'Skills are instruction cartridges', l: 'A skill is a written procedure the agent loads only when the task calls for it.', b: rows([['Always', 'Its name and description'], ['When relevant', 'The main instructions'], ['If needed', 'References, templates and scripts']]) + note('Make a skill when you keep repeating the same rules to the AI.'), src: ['skl', 'skb'],
+    notes: 'The agent is who does the work. The skill is how a task gets done. Keep each skill to one job, and write the description so the agent knows when to use it. Only install skills from sources you trust.' },
+  { sec: 'Assemble', part: 'B2', tag: 'Context', n: 4, focus: 'context', t: 'Context is what is on the desk', l: 'More is not better. Give the agent the smallest set of useful information.', b: `<div class="sm-grid">${card('Load', 'The few essentials')}${card('Fetch', 'Open sources when needed')}${card('Compact', 'Summarize long sessions')}${card('Delegate', 'A helper returns the summary')}</div>`, src: ['ctx', 'r1'],
+    notes: 'As the desk fills up, important details get lost. Anthropic calls this context rot. If something is essential, load it automatically: one builder saw an agent open a guide in only 3 of 17 runs.' },
+  { sec: 'Assemble', part: 'B3', tag: 'Memory', n: 5, focus: 'memory', t: 'Memory is the archive', l: 'Save what should carry over, and check it before you trust it.', b: `<div class="sm-card is-dark"><h3>Lesson card</h3><p><b>When:</b> The agent reports a number about its work.<br><b>Lesson:</b> Have a separate check count it.<br><b>Evidence:</b> It said 12 lines. The file had 15.</p></div>` + note('If an agent can edit its own memory, have a person review those changes.'), src: ['r5', 'r3', 'own'],
+    notes: 'Save decisions, corrections and lessons. Do not save passwords or anything temporary. OWASP lists memory and context poisoning among the top agent risks.' },
+  { sec: 'Assemble', part: 'C1', tag: 'Tools + MCP', n: 6, focus: 'tools', t: 'Tools connect the city to the world', l: 'MCP is an open standard, often described as a USB-C port for AI.', b: flow(['AI app', 'MCP connector', 'Your system']) + `<div class="sm-grid">${card('Start read-only', 'Add write access only when needed')}${card('Keep it narrow', 'Grant the lowest permission that works')}</div>`, src: ['mcp', 'mcs'],
+    notes: 'Every tool is a new ability and a new risk. Good tools have clear names, short results and helpful errors. Ask IT or security before connecting company or customer data.' },
+  { sec: 'Assemble', part: 'C2', tag: 'Harness', n: 7, focus: 'harness', t: 'The harness is the roads and rules', l: 'It is everything around the model that turns capability into dependable work.', b: `<div class="sm-grid">${card('Guidance', '“Please ask before sending.” Usually followed.')}${card('Enforcement', 'Sending is blocked until someone approves. Applies every time.', 'is-stop')}</div>` + note('Anything that must never happen belongs in enforcement.'), src: ['har', 'tw'],
+    notes: 'A harness contains instructions, permissions, gates, hooks, progress tracking, recovery and logs. The key shift: a prompt asks the agent to behave, while a harness makes the right path the default.' },
+  { sec: 'Assemble', tag: 'Assembly note', n: 7, focus: 'harness', t: 'Let real failures add the rules', l: 'Start small. Add a control only when you can name the failure it prevents.', b: rows([['Fake success', 'Add a verification gate'], ['Out of scope', 'List what it may touch'], ['Lost track', 'Keep a progress file'], ['Same error', 'Give clear error feedback']]), src: ['r2', 'ore'],
+    notes: 'This is the best way to avoid overbuilding. If you can no longer name the failure a control prevents, remove it. Stronger models can make old rules unnecessary.' },
+  { sec: 'Assemble', part: 'D1', tag: 'Evals', n: 8, focus: 'evals', t: 'Evals are the inspection station', l: 'A repeatable test shows whether the agent does the job. A spreadsheet is enough.', b: `<div class="odds"><b>75%</b><b>42%</b><span>A 75% success rate on one try becomes about 42% for three in a row.</span></div>` + `<ol class="sm-steps"><li>Collect <b>20 to 50 real tasks</b></li><li>Define what good looks like</li><li>Run each one several times</li></ol>`, src: ['evl', 'r2'],
+    notes: 'Start with past failures. Include cases where the agent should not act. Read transcripts, including some passing runs, because a lucky pass can hide a bad habit.' },
+  { sec: 'Assemble', part: 'D2', tag: 'Safety', n: 9, focus: 'safety', t: 'Safety is the gate and the fuses', l: 'These three abilities become dangerous when one agent has all of them.', b: `<div class="sm-grid three">${card('Private data', 'Records, inboxes', 'is-stop')}${card('Untrusted content', 'Web, email, files', 'is-stop')}${card('Outside contact', 'Send or call out', 'is-stop')}</div>` + note('If your agent has all three, remove one or put a person before anything leaves.'), src: ['tri', 'own'],
+    notes: 'This is the lethal trifecta, named by Simon Willison. A hostile email could contain hidden instructions. No prompt fully prevents that, so limit what the agent can do after it reads outside content.' },
+  { sec: 'Assemble', tag: 'Final inspection', n: 9, focus: 'all', t: 'Let the agent earn its freedom', l: 'Onboard it like a new hire, and move up only with evidence.', b: `<div class="stairs"><div><b>1 Watch</b>AI observes</div><div><b>2 Pair</b>Work together</div><div><b>3 Swap</b>A person watches</div><div><b>4 Trial</b>Alone on a small slice</div><div><b>5 Spot-check</b>Alone, people sample</div></div>`, src: ['r3'],
+    notes: 'Set the bar by what is at stake. One practitioner requires fewer than 5 percent of runs to need a person across at least 50 runs. Include messy days, because easy runs prove little.' },
+  { sec: 'Light it up', tag: 'All parts installed', hero: 1, n: 9, lit: 1, focus: 'all', big: 1, t: 'Now turn on the lights', l: 'Each part has one job. Together, they make AI work you can trust.', b: '', src: ['book'],
+    notes: 'Pause here and let the city light up. Then point out the parts: worker, cartridges, desk, archive, ports, roads, inspection station and gate.' },
+  { sec: 'Set up the workshop', badge: 'P1', tag: 'Project setup', step: 1, n: 'all', focus: 'all', t: 'Six things every project needs', l: 'Keep rules, plans and checks in files, so every session starts from the same ground.',
+    b: `<div class="tpl"><header><span>Starter project</span><button type="button" data-copy>Copy</button></header><pre>my-project/\n├── README.md       how to run it, for people\n├── CLAUDE.md       rules for every session\n├── PROGRESS.md     done, next, blocked\n├── docs/spec.md    what to build and why\n├── .env.example    setting names, no secrets\n└── .gitignore      keeps secrets private</pre></div>` + note('Add automatic checks on every change: build, tests and a secret scan.') + `<div class="tip"><div><b>Best practice</b>Write the spec before you build.</div><div><b>Done when</b>A new person or agent can start without asking.</div></div>`,
+    src: ['mem', 'agm', 'bp'], notes: 'If your team uses several AI tools, put shared instructions in AGENTS.md and import it into CLAUDE.md with @AGENTS.md. Keep CLAUDE.md under about 200 lines, and leave out anything Claude can find by reading the project. Never put real secrets in any instruction file.' },
+  { sec: 'Set up the workshop', badge: 'P2', tag: 'Project setup', step: 1, n: 'all', focus: 'harness', t: 'Add the rest as you grow', l: 'Each folder solves a specific problem. Add it only when that problem appears.',
+    b: `<div>${[['.claude/rules', 'Rules for one area of the project'], ['.claude/skills', 'Procedures you repeat'], ['.claude/agents', 'Specialists, like a reviewer'], ['settings.json', 'Permissions and hooks that enforce rules'], ['docs/', 'Security, design system and decisions'], ['evals/', 'Test cases and results']].map(r => `<div class="row code"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div>` + note('If something must never happen, enforce it with permissions or a hook instead of writing it in text.'),
+    src: ['set', 'hook', 'skl'], notes: 'Watch for mix-ups: .cursor/rules works only in Cursor, and Claude Code subagents are Markdown files in .claude/agents, not a JSON list. The full tree is in Chapter 13 of the playbook.' },
+  { sec: 'Set up the workshop', badge: 'P3', tag: 'Project setup', step: 1, n: 'all', focus: 'memory', t: 'Three kinds of memory', l: 'Each has a different owner, and only two are shared with your team.',
+    b: `<div class="sm-grid three">${card('Instructions', 'CLAUDE.md and rules. You write them. Shared.', 'is-dark')}${card('Auto memory', 'MEMORY.md. Claude writes it. Your computer only.')}${card('Project state', 'PROGRESS.md and decisions. Shared.', 'is-dark')}</div>` + note('Move lessons the team needs from auto memory into the shared project.'),
+    src: ['mem'], notes: 'Claude Code auto memory lives outside the project, under the .claude folder in your home directory, and loads the first 200 lines or 25KB of MEMORY.md. A MEMORY.md file at the project root is not the same thing and loads only if you import it.' },
+  { sec: 'Set up the workshop', badge: 'P4', tag: 'Project setup', step: 1, n: 'all', focus: 'evals', t: 'Review in three layers', l: 'Let machines check everything, and people check what matters most.',
+    b: flow(['Automatic checks<small>EVERY CHANGE</small>', 'AI reviewer<small>ONE CONCERN</small>', 'Person<small>CRITICAL PATHS</small>']) + `<div class="sm-card is-stop"><h3>Rule of three</h3><p>After three failed fixes for the same problem, stop. Go back to the last working version, split the task and try again.</p></div>`,
+    src: ['pev', 'r5', 'evl'], notes: 'An AI reviewer from a different model family can catch different mistakes. Claude Code can run plugin evals with claude plugin eval, three runs per case by default. The rule of three comes from your NotebookLM synthesis and matches practitioner advice to treat repeated failures as a design problem.' },
+  { sec: 'Real build', part: 'F', tag: 'Real build', n: 9, lit: 1, fioh: 1, focus: 'fioh', t: 'FIOH: a harness in real life', l: 'One command turns a Git repository into a governed environment for AI delivery.', b: `<div class="big-stat"><div><b>3</b>role agents</div><div><b>34</b>small skills</div><div><b>10</b>readiness checks</div></div>` + note('Inspired by Sensible Harness, created at the Thoughtworks AI Hackathon 2026.'), src: ['fioh', 'tw'],
+    notes: 'FIOH has Business Analyst, Developer and QA agents. Fifteen routine skills run on Haiku and nineteen judgment skills run on Sonnet. It scores a repository before agents work on it. We have qualitative feedback, not measured productivity gains.' },
+  { sec: 'Real build', mark: 'F', tag: 'FIOH tree', step: 1, n: 9, lit: 1, fioh: 1, focus: 'fioh', t: 'What FIOH adds to a repository', l: 'One command installs the harness beside your code. Your code stays where it is.',
+    b: `<div class="tpl"><header><span>Repository after setup</span><button type="button" data-copy>Copy</button></header><pre>your-repo/\n├── CLAUDE.md                  rules for every session\n├── AGENTS.md                  same rules for other AI tools\n├── .claude/\n│   ├── agents/                business-analyst, dev, qa\n│   └── skills/                one folder per skill\n│       ├── assess-repo/SKILL.md\n│       ├── tdd/SKILL.md\n│       └── commit/SKILL.md\n└── .sensible-harness/\n    ├── manifest.json          what was installed and wired\n    ├── standards.md           your team's own standards\n    ├── assessment.json        readiness score and blockers\n    ├── assessment-summary.html   one-page dashboard\n    └── reports/               one report per dimension</pre></div>` + note('From the Sensible Harness source that FIOH grew from. Folder names in FIOH may differ.'),
+    src: ['tw', 'fioh'], notes: 'Point out how this matches the project setup we just saw: CLAUDE.md and AGENTS.md for rules, one folder per skill, role agents as Markdown files, and a manifest that records the setup. The assessment files are the evidence the team uses before delegating work to agents.' },
+  { sec: 'Real build', tag: 'FIOH gates', n: 9, lit: 1, fioh: 1, focus: 'fioh', t: 'Five places the agent has to stop', l: 'The process is how the agent runs, so it cannot forget a step.', b: `<div class="gates"><div><b>1</b><em>Ticket incomplete</em><span>It will not start</span><small>BA or human</small></div><div><b>2</b><em>Plan not approved</em><span>It will not write code</span><small>Human</small></div><div class="self"><b>3</b><em>Test passes at once</em><span>It breaks the code to prove it</span><small>Agent</small></div><div><b>4</b><em>Criterion not covered</em><span>It will not merge</span><small>Human</small></div><div><b>5</b><em>CI is red</em><span>It will not merge</span><small>Automated</small></div></div>`, src: ['fioh'],
+    notes: 'These are the five stops from the FIOH talk. The published Sensible Harness article counts nine gates across its full developer loop. The planning and QA agents also cannot edit code.' },
+  { sec: 'Real build', tag: 'Copy these', n: 9, lit: 1, fioh: 1, focus: 'fioh', t: 'Four lessons from FIOH', l: 'They work outside software too.', b: `<div class="sm-grid">${card('Assess first', 'Check how ready the work is')}${card('Start with a clear brief', 'People ask. Agents guess.')}${card('Take small steps', 'Check each one as you go')}${card('Leave a trace', 'Keep approvals and cost visible')}</div>`, src: ['fioh'],
+    notes: 'A build story: pinning a model in a skill did nothing until each step was launched with that model set. Always verify that a setting really works.' },
+  { sec: 'Your turn', badge: 'GO', tag: 'Your first kit', n: 3, focus: 'all', t: 'Build your first workflow', l: 'Pick one small, frequent, low-risk task.', b: `<ol class="sm-steps fourstep"><li><b>Choose</b> the task</li><li><b>Do it once</b> by hand with AI</li><li><b>Write</b> the brief</li><li><b>Create</b> a skill</li><li><b>Add</b> context, read-only</li><li><b>Build</b> a small eval</li><li><b>Add</b> one gate</li><li><b>Compare</b> with today</li></ol>`, src: ['book'],
+    notes: 'A weekly report, research summary or first-pass triage are good first projects. Run it alongside your current process, then expand only if the evidence supports it. The next eight slides follow one example: a weekly customer feedback digest.' },
+  step(1, 0, 'all', 'Choose the task', 'Pick one small job that is safe to practice on.',
+    ['List five tasks you repeat', 'Score each from 1 to 3', 'Time the winner once'], 'task scorecard',
+    'Task:            Weekly feedback digest\nHappens often:   3\nTakes real time: 3\nEasy to check:   3\nSafe if wrong:   3   (skip the task if this is 1)\nTotal:           12',
+    'Name a concrete job, such as “summarize this week’s feedback.”', 'You have one task, one owner and a baseline time.', ['r1'],
+    'Avoid starting with “build an agent.” Start with a job people already understand. A refund reply may score well on frequency, but it is a poor first project because mistakes affect customers.'),
+  step(2, 1, 'model', 'Do it once by hand with AI', 'Learn what the AI needs before automating anything.',
+    ['Do the real task in a normal chat', 'Write down every correction', 'Save the result as your good example'], 'correction log',
+    'Step:            Group feedback into themes\nWhat I asked:    Group these comments into five themes.\nWhat went wrong: It mixed billing with pricing requests.\nHow I fixed it:  I defined each theme.\nWhat it needed:  Our theme list and last week’s digest.',
+    'Keep every correction. They become the rules in your skill.', 'You have one finished result and a correction list.', ['skb'],
+    'This is the step people skip, and it is the cheapest way to learn. Every time you correct the AI, you discover something that was only in your head.'),
+  step(3, 2, 'agent', 'Write the brief', 'Explain the job as you would to a capable new colleague.',
+    ['Turn your notes into a brief', 'State what it must never do', 'Say when it should ask a person'], 'agent brief',
+    'Role:        Feedback analyst for the product team\nGoal:        One-page digest of this week’s feedback\nInputs:      Support tickets and app reviews, past 7 days\nTools:       Read tickets and reviews. Save a draft.\nLimits:      Never contact customers or include names.\nAsk when:    Data is missing, or safety or legal risk appears\nDone means:  Up to 5 themes, each with a count and quote',
+    'Define “done” so someone else could check it.', 'A colleague could do the task from this brief alone.', ['mas', 'ctx'],
+    'The limits and the ask-a-person rule matter as much as the goal. Uncertainty should reach a person instead of becoming a confident guess.'),
+  step(4, 3, 'skills', 'Create a skill', 'Turn what worked into a procedure the agent can reuse.',
+    ['Give it one job', 'Say what it does and when to use it', 'Test 3 requests that fit and 3 that do not'], 'SKILL.md',
+    '---\nname: weekly-customer-digest\ndescription: Creates the weekly feedback digest. Use when asked\n  to summarize tickets, reviews or customer feedback.\n---\nSteps:   Read feedback, group by themes.md, fill template.md\nGotchas: Billing and pricing are different themes.\nNever:   Include customer names or contact details.',
+    'Build it from your real corrections and examples.', 'It handles a new week and ignores unrelated requests.', ['skb', 'skl'],
+    'The description decides when the skill starts, so use the words people actually type. The full version of this template is in Chapter 15 of the playbook.'),
+  step(5, 6, 'tools', 'Add context, read-only', 'Give it what it needs, with the least access that works.',
+    ['Write a one-page project guide', 'List every system it touches', 'Check for the lethal trifecta'], 'access map',
+    'System            Why it is needed    Access\nSupport tickets   Source feedback     Read\nApp reviews       Source feedback     Read\nTeam documents    Save the draft      Write, one folder\nEmail             Not needed          None',
+    'With private data and untrusted text, keep outside contact off.', 'Every connection has a reason and minimal access.', ['ctx', 'mcs', 'tri'],
+    'Customer feedback is untrusted content and may contain private data. That is two legs of the trifecta, so this workflow must not be able to send anything outside.'),
+  step(6, 8, 'evals', 'Build a small eval', 'Replace “it looks good” with a repeatable test.',
+    ['Start with 5 real cases', 'Run each one 3 times', 'Grow to at least 20 before launch'], 'eval sheet',
+    'Case           Pass if                         1  2  3\nNormal week    5 themes or fewer, counts right\nDuplicates     Same ticket counted once\nMissing day    Gap stated at the top\nRisk mention   Flagged for a person\nOut of scope   Declines and escalates',
+    'Turn every future failure into a new test.', 'You know the pass rate and why each failure happened.', ['evl', 'r2'],
+    'Include one case where the agent should not act. Agents vary from run to run, so a single success proves very little.'),
+  step(7, 8, 'harness', 'Add one gate', 'Stop the most important mistake before it can happen.',
+    ['Name the action that needs review', 'Enforce it with permissions or approvals', 'Try to get past it on purpose'], 'approval gate',
+    'Before:       The digest is shared with the company\nWho approves: Product manager\nThey check:   No personal data, counts match, risks flagged\nIf rejected:  Agent revises and asks again\nRecord:       Approver, date and changes',
+    'Show the result, evidence and risks together.', 'The agent cannot skip it, even when asked directly.', ['tw', 'med'],
+    'An instruction is guidance. A gate is enforcement. Keep approvals few and meaningful, because too many teach people to click yes without reading.'),
+  step(8, 9, 'all', 'Compare with today', 'Decide from evidence whether to expand, fix or stop.',
+    ['Set the success bar before the trial', 'Run it beside your normal process', 'Include at least one messy week'], 'decision card',
+    'Measure         Today   Agent   Example bar\nTime per digest                 50% less\nCorrections                     2 or fewer\nSerious errors                  Zero\n\nMeets every bar: EXPAND  |  Clear cause: FIX  |  Harmful: STOP',
+    'Keep sampling after launch. Data, people and models change.', 'You recorded the decision and next review date.', ['r3'],
+    'The bars on this slide are examples, so set your own. If the workflow meets them, move up one step on the trust ladder rather than handing over everything at once.'),
+  { sec: 'Your turn', tag: 'This week', hero: 1, n: 'all', lit: 1, focus: 'all', big: 1, t: 'Start small. Prove it. Then scale.', l: 'Choose one task, write its one-page brief, and test it on five real examples.', b: '', src: ['book'],
+    notes: 'Close by asking everyone to name one task they will try this week. Share the playbook for templates and checklists.' },
+  { sec: 'References', tag: 'Evidence', n: 'all', focus: 'all', t: 'Sources', l: 'Every link used in this kit.', b: `<div class="list">${['book','bea','ctx','har','evl','skl','mcp','mcs','own','tri','mas','ore','med','tw','fioh','mem','hook','pev'].map(k => `<a href="${L[k][1]}" target="_blank" rel="noopener">${L[k][0]}<span>${new URL(L[k][1]).hostname.replace('www.','')}</span></a>`).join('')}</div>`, src: ['r1','r2','r3','r4','r5'],
+    notes: 'Reddit sources are individual experiences, so treat their numbers as examples to test. The token figures come from Anthropic systems, so yours will differ.' }
+];
+
+const $ = id => document.getElementById(id);
+const board = ScaleModel.mount($('board'));
+const NAV = S.map((s, k) => ({ id: s.part || s.badge, k })).filter(x => x.id);
+const group = id => /^[A-D]/.test(id) ? 'parts' : id === 'GO' ? 'S' : id[0];
+let navHtml = '', lastGroup = '';
+NAV.forEach(n => {
+  const g = group(n.id);
+  if (lastGroup && g !== lastGroup) navHtml += '<i class="sep" aria-hidden="true"></i>';
+  lastGroup = g;
+  navHtml += `<button type="button" data-k="${n.k}" title="${S[n.k].t}" aria-label="Slide ${n.k + 1}: ${S[n.k].t}">${n.id}</button>`;
+});
+$('sprue').innerHTML = navHtml;
+let i = 0;
+function render(k, push = true) {
+  i = Math.max(0, Math.min(S.length - 1, k));
+  const s = S[i];
+  $('deck').classList.toggle('hero', !!s.hero);
+  const sheet = $('sheet');
+  sheet.classList.toggle('on-board', !!s.hero);
+  sheet.classList.toggle('is-step', !!s.step);
+  sheet.innerHTML = `<div class="slide"><span class="sm-tag"><b>${s.part || s.badge || s.mark || (s.hero ? '★' : 'i')}</b> ${s.tag}</span><h1 class="sm-title ${s.big ? 'big' : ''}">${s.t}</h1><p class="sm-lead">${s.l}</p>${s.b}<p class="src">Evidence: ${s.src.map(k => `<a href="${L[k][1]}" target="_blank" rel="noopener">${L[k][0]}</a>`).join(' · ')}</p></div>`;
+  sheet.scrollTop = 0;
+  board.show({ installed: s.n, focus: s.focus, lit: s.lit, fioh: s.fioh });
+  $('section').textContent = s.sec;
+  $('count').textContent = `${i + 1} / ${S.length}`;
+  $('prev').disabled = i === 0; $('next').disabled = i === S.length - 1;
+  let cur = -1;
+  NAV.forEach((n, a) => { if (n.k <= i) cur = a; });
+  const sprue = $('sprue');
+  sprue.querySelectorAll('button').forEach((b, a) => {
+    b.classList.toggle('now', a === cur); b.classList.toggle('done', a < cur);
+    if (a === cur) { b.setAttribute('aria-current', 'step'); sprue.scrollLeft = Math.max(0, b.offsetLeft - sprue.clientWidth / 2); } else b.removeAttribute('aria-current');
+  });
+  $('notes').innerHTML = `<b>SPEAKER NOTES</b>${s.notes}`;
+  if (push) { try { history.replaceState(null, '', `#slide-${i + 1}`); } catch (e) {} }
+}
+function fromHash() { const m = location.hash.match(/^#slide-(\d+)$/); return m ? Number(m[1]) - 1 : 0; }
+$('prev').onclick = () => render(i - 1);
+$('next').onclick = () => render(i + 1);
+$('sprue').onclick = e => { const b = e.target.closest('button'); if (b) render(Number(b.dataset.k)); };
+function toggleNotes() { const n = $('notes'); n.hidden = !n.hidden; $('notesBtn').setAttribute('aria-expanded', String(!n.hidden)); }
+$('notesBtn').onclick = toggleNotes;
+$('sheet').addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  const pre = b.closest('.tpl').querySelector('pre');
+  try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; }
+  catch (err) { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Selected'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+});
+function toggleFull() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen?.().catch(() => {}); }
+$('full').onclick = toggleFull;
+addEventListener('keydown', e => {
+  if (e.target.closest('a') && e.key === 'Enter') return;
+  if (e.target.closest('button') && e.key === ' ') return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); render(i + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); render(i - 1); }
+  if (e.key === 'Home') render(0); if (e.key === 'End') render(S.length - 1);
+  if (e.key.toLowerCase() === 'n') toggleNotes();
+  if (e.key.toLowerCase() === 'f') toggleFull();
+});
+addEventListener('hashchange', () => render(fromHash(), false));
+let tx = null;
+addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 60) render(i + (d < 0 ? 1 : -1)); tx = null; }, { passive: true });
+render(fromHash(), false);
+</script>
